@@ -254,16 +254,17 @@ function CreateTextPost({ onPost }) {
           <FiArrowLeft size={22} />
         </button>
         <span style={styles.topTitle}>New Post</span>
-        <button
-          style={{
-            ...styles.postBtn,
-            opacity: text.trim() || images.length > 0 ? 1 : 0.4,
-          }}
-          onClick={uploadtextpost}
-          disabled={!text.trim() && images.length === 0}
-        >
-          Post
-        </button>
+   <button
+  style={{
+    ...styles.postBtn,
+    opacity: loading ? 0.7 : text.trim() || images.length > 0 ? 1 : 0.4,
+    cursor: loading || (!text.trim() && images.length === 0) ? "not-allowed" : "pointer",
+  }}
+  onClick={uploadtextpost}
+  disabled={loading || (!text.trim() && images.length === 0)}
+>
+  {loading ? "Posting..." : "Post"}
+</button>
       </div>
 
       {/* User Row */}
