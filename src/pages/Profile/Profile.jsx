@@ -11,6 +11,7 @@ import { TimeAgo } from "../../utils/timeAgo.js";
 import CreateMemoryModal from "../../components/Memories/CreateMemoryModal";
 import { ProfileHeaderSkeleton, ProfileGridSkeleton } from "../../components/Skeleton/ProfileSkeleton.jsx";
 import LinkifiedText from "../../components/PostCard/LinkifiedText.jsx";
+import AllPostsGrid from "./AllPostsGrid.jsx";
 const API = import.meta.env.VITE_API_URL;
 const authHeaders = () => ({
   "Content-Type": "application/json",
@@ -51,8 +52,8 @@ function Profilepage() {
   // text-post you navigated to FROM one of the tabs below (see the
   // sessionStorage.setItem calls inside Posts/Shorts/TextPosts). Any
   // other way of landing here — including the Navbar's profile button —
-  // has nothing to consume, so it always starts fresh on "posts".
-const [activeTab, setActiveTab] = useState("posts");
+  // has nothing to consume, so it always starts fresh on "all".
+const [activeTab, setActiveTab] = useState("all");
 const consumedReturnTabRef = useRef(false);
 
 useEffect(() => {
@@ -785,7 +786,7 @@ const onFollowRequestResolved = ({ requesterId }) => {
 
       {/* ── Tabs ── */}
       <div style={styles.tabs}>
-        {["posts", "Shorts", "text"].map((tab) => (
+        {["all", "posts", "Shorts", "text"].map((tab) => (
           <p key={tab}
             style={activeTab === tab ? styles.activeTab : styles.inactiveTab}
             onClick={() => setActiveTab(tab)}>
@@ -795,6 +796,15 @@ const onFollowRequestResolved = ({ requesterId }) => {
       </div>
 
       <div style={{ padding: "10px" }}>
+        {activeTab === "all" && (
+          <AllPostsGrid
+            posts={posts}
+            ownerUserId={user?._id}
+            returnTabKey="profileReturnTab"
+            returnPostKey="profileReturnPostId"
+            idPrefix="profile-post"
+          />
+        )}
         {activeTab === "posts" && <Posts     posts={posts} />}
         {activeTab === "Shorts" && <Shorts    posts={posts} userId={user?._id} />}
         {activeTab === "text"  && <TextPosts posts={posts} />}

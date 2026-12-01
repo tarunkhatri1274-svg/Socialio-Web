@@ -13,6 +13,7 @@ import MuteMenu from "./MuteMenu.jsx";
 import { TimeAgo } from "../../utils/timeAgo.js";
 import { ProfileHeaderSkeleton, ProfileGridSkeleton } from "../../components/Skeleton/ProfileSkeleton.jsx";
 import LinkifiedText from "../../components/PostCard/LinkifiedText.jsx";
+import AllPostsGrid from "./AllPostsGrid.jsx";
 const API = import.meta.env.VITE_API_URL;
 const token = () => localStorage.getItem("token");
 const authHeaders = () => ({
@@ -113,8 +114,8 @@ function UserProfileView() {
   // ── PERSISTED ACTIVE TAB — keyed by :userId so each profile you visit
   // remembers its own last-viewed tab independently (unlike your own
   // Profilepage, which only ever has one key since it's always "you").
-  // Falls back to "posts" the first time you view a given profile.
-const [activeTab, setActiveTab] = useState("posts");
+  // Falls back to "all" the first time you view a given profile.
+const [activeTab, setActiveTab] = useState("all");
 
   // ← ref, not state — Strict Mode's dev-mode double-invoke replays this
   // effect once, and a ref (unlike a plain flag inside a lazy useState
@@ -126,7 +127,7 @@ const [activeTab, setActiveTab] = useState("posts");
   // Runs on mount AND whenever :userId changes (navigating from one
   // profile straight to another without unmounting) — checks for a
   // return-trip flag scoped to THAT user; otherwise starts fresh on
-  // "posts".
+  // "all".
 useEffect(() => {
     if (consumedReturnTabForUserRef.current === userId) return; // already handled for this profile
     consumedReturnTabForUserRef.current = userId;
@@ -137,7 +138,7 @@ useEffect(() => {
       sessionStorage.removeItem(key);
       setActiveTab(remembered);
     } else {
-      setActiveTab("posts");
+      setActiveTab("all");
       sessionStorage.removeItem(`userProfileReturnPostId_${userId}`);
     }
   }, [userId]);
@@ -158,6 +159,12 @@ useEffect(() => {
 
   const { status: followState, handleFollowBtn, busy: followBusy } =
     useFollowAction(userId, { isPrivate });
+
+  // Does this profile's owner follow ME? Drives the "Follow Back" label.
+  // The _id check avoids using the previous profile's data while switching.
+  const followsMe =
+    user?._id === userId &&
+    (user?.following ?? []).some((f) => String(f?._id ?? f) === String(MY_ID));
 
   const canSeeFollowList = !isPrivate || followState === "following";
   const canSeePosts      = !isPrivate || followState === "following";
@@ -460,6 +467,25 @@ useEffect(() => {
       }
     };
 
+    // Keep "Follow Back" live: this profile's owner follows / unfollows me
+    // while I'm looking at their page.
+    const setFollowsMe = (follows) => {
+      setUser(prev => {
+        if (!prev || prev._id !== userId) return prev;
+        const others = (prev.following ?? []).filter(f => String(f?._id ?? f) !== String(MY_ID));
+        return { ...prev, following: follows ? [...others, { _id: MY_ID }] : others };
+      });
+    };
+    const onTheyFollowedMe = ({ fromUserId }) => {
+      if (fromUserId === userId) setFollowsMe(true);
+    };
+    const onTheyUnfollowedMe = ({ fromUserId, toUserId }) => {
+      if (fromUserId === userId && toUserId === MY_ID) setFollowsMe(false);
+    };
+    const onMyAcceptOfTheirRequest = ({ from, toUserId }) => {
+      if (from === userId && toUserId === MY_ID) setFollowsMe(true);
+    };
+
     const onNewPost = ({ post }) => {
       if ((post?.author?._id ?? post?.author)?.toString() === userId) {
         setPosts(prev => [post, ...prev]);
@@ -490,6 +516,9 @@ useEffect(() => {
     socket.on("followAccepted",      onFollowAccepted);
     socket.on("userUnfollowed",      onUserUnfollowed);
     socket.on("userFollowed",        onUserFollowed);
+    socket.on("newFollower",         onTheyFollowedMe);
+    socket.on("userUnfollowed",      onTheyUnfollowedMe);
+    socket.on("followAccepted",      onMyAcceptOfTheirRequest);
     socket.on("newPost",             onNewPost);
     socket.on("postDeleted",         onPostDeleted);
     socket.on("collabResponded",     onCollabResponded);
@@ -502,6 +531,9 @@ useEffect(() => {
       socket.off("followAccepted",     onFollowAccepted);
       socket.off("userUnfollowed",     onUserUnfollowed);
       socket.off("userFollowed",       onUserFollowed);
+      socket.off("newFollower",        onTheyFollowedMe);
+      socket.off("userUnfollowed",     onTheyUnfollowedMe);
+      socket.off("followAccepted",     onMyAcceptOfTheirRequest);
       socket.off("newPost",            onNewPost);
       socket.off("postDeleted",        onPostDeleted);
       socket.off("collabResponded",    onCollabResponded);
@@ -737,6 +769,7 @@ useEffect(() => {
             isPrivate={isPrivate}
             isOwner={isOwnProfile}
             isBlocked={isBlocked}
+            followsMe={followsMe}
           />
           {!isBlocked && (
             <button style={{ ...styles.messageBtn, opacity: messageBusy ? 0.6 : 1, cursor: messageBusy ? "default" : "pointer" }}
@@ -775,7 +808,7 @@ useEffect(() => {
       ) : (
         <>
           <div style={styles.tabs}>
-            {["posts", "Shorts", "text"].map(tab => (
+            {["all", "posts", "Shorts", "text"].map(tab => (
               <p key={tab} style={activeTab === tab ? styles.activeTab : styles.inactiveTab}
                 onClick={() => setActiveTab(tab)}>
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -783,6 +816,15 @@ useEffect(() => {
             ))}
           </div>
           <div style={{ padding: "10px" }}>
+           {activeTab === "all" && (
+             <AllPostsGrid
+               posts={visiblePosts}
+               ownerUserId={userId}
+               returnTabKey={`userProfileReturnTab_${userId}`}
+               returnPostKey={`userProfileReturnPostId_${userId}`}
+               idPrefix="user-profile-post"
+             />
+           )}
            {activeTab === "posts" && <Posts     posts={visiblePosts} navigate={navigate} userId={userId} />}
            {activeTab === "Shorts" && <Shorts    posts={visiblePosts} userId={userId} navigate={navigate} />}
            {activeTab === "text"  && <TextPosts posts={visiblePosts} navigate={navigate} userId={userId} />}
