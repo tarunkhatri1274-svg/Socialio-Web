@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiGrid, FiVideo, FiFileText } from "react-icons/fi";
+import { FiArrowLeft, FiGrid, FiVideo, FiFileText, FiLayers } from "react-icons/fi";
 import socket from "../../sockets/sockets";
 
 function SavedPage() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("posts");
+  const [activeTab, setActiveTab] = useState("all");
   const [savedPosts,  setSavedPosts]  = useState([]);
   const [savedVideos, setSavedVideos] = useState([]);
   const [savedTexts,  setSavedTexts]  = useState([]);
@@ -13,7 +13,7 @@ function SavedPage() {
   // ── Restore active tab on a "return trip" from a saved post/video/text
   // post — mirrors Profilepage.jsx / UserProfileView.jsx. Any other way
   // of landing here (e.g. navbar) has nothing to consume, so it stays on
-  // "posts".
+  // "all".
   useEffect(() => {
     const remembered = sessionStorage.getItem("savedPageReturnTab");
     if (remembered) {
@@ -73,6 +73,7 @@ useEffect(() => {
     if (!targetId) return;
 
     const list =
+      activeTab === "all"    ? savedAll    :
       activeTab === "posts"  ? savedPosts  :
       activeTab === "videos" ? savedVideos :
       savedTexts;
@@ -85,9 +86,19 @@ useEffect(() => {
       if (el) el.scrollIntoView({ behavior: "instant", block: "center" });
     }, 0);
     return () => clearTimeout(t);
-  }, [activeTab, savedPosts, savedVideos, savedTexts]);
+  }, [activeTab, savedAll, savedPosts, savedVideos, savedTexts]);
+
+  // Everything saved, newest post first (saved items carry no "saved at" time).
+  const savedAll = useMemo(
+    () =>
+      [...savedPosts, ...savedVideos, ...savedTexts].sort(
+        (a, b) => new Date(b?.createdAt || 0) - new Date(a?.createdAt || 0)
+      ),
+    [savedPosts, savedVideos, savedTexts]
+  );
 
   const tabs = [
+    { key: "all",    icon: <FiLayers   size={20} />, label: "All"    },
     { key: "posts",  icon: <FiGrid     size={20} />, label: "Posts"  },
     { key: "videos", icon: <FiVideo    size={20} />, label: "Videos" },
     { key: "texts",  icon: <FiFileText size={20} />, label: "Text"   },
@@ -138,10 +149,95 @@ const handleUnsave = (post) => {
       {/* Content */}
      {/* Content */}
 <div>
+  {activeTab === "all" && (
+    <AllGrid items={savedAll} images={savedPosts} videos={savedVideos} texts={savedTexts}
+      navigate={navigate} onUnsave={handleUnsave} />
+  )}
   {activeTab === "posts"  && <PostsGrid  posts={savedPosts}   navigate={navigate} onUnsave={handleUnsave} />}
 {activeTab === "videos" && <VideosGrid videos={savedVideos} navigate={navigate} onUnsave={handleUnsave} />}
   {activeTab === "texts"  && <TextList   texts={savedTexts}   navigate={navigate} onUnsave={handleUnsave} />}
 </div>
+    </div>
+  );
+}
+
+/* ── All: squares (image/video) 3 per row, text posts as full-width cards ── */
+const unsaveStyle = (top, right, size) => ({
+  position: "absolute", top, right,
+  background: "rgba(0,0,0,0.55)", border: "none",
+  borderRadius: "50%", width: size, height: size,
+  color: "#fff", cursor: "pointer", fontSize: 13,
+  display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1,
+});
+
+function AllGrid({ items, images, videos, texts, navigate, onUnsave }) {
+  if (items.length === 0) return <Empty message="Nothing saved yet 📌" />;
+
+  const remember = (tab, id) => {
+    sessionStorage.setItem("savedPageReturnTab", tab);
+    sessionStorage.setItem("savedPageReturnPostId", id);
+  };
+
+  return (
+    // "dense" lets later squares fill gaps before a text card
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridAutoFlow: "row dense", gap: "3px", padding: "3px" }}>
+      {items.map((post) => {
+        if (post.postType === "text") {
+          const shown = (post.media || []).filter((m) => m?.url).slice(0, 2);
+          return (
+            <div key={post._id} id={`saved-item-${post._id}`}
+              style={{ gridColumn: "1 / -1", position: "relative", boxSizing: "border-box", minHeight: 150, display: "flex", flexDirection: "column", gap: 10, padding: 14, margin: 3, border: "1.5px solid #e2e2e2", borderRadius: 18, background: "#fff", cursor: "pointer" }}
+              onClick={() => {
+                remember("all", post._id);
+                navigate(`/text-post/${post._id}`, { state: { post, allPosts: texts } });
+              }}>
+              <button onClick={(e) => { e.stopPropagation(); onUnsave(post); }} style={unsaveStyle(10, 10, 26)}>✕</button>
+              <div style={{ fontWeight: 600, fontSize: 13, paddingRight: 34 }}>{post?.author?.username || post?.username}</div>
+              {post.text && (
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: "#111", whiteSpace: "pre-wrap", wordBreak: "break-word", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{post.text}</p>
+              )}
+              {shown.length > 0 && (
+                <div style={{ display: "flex", gap: 6 }}>
+                  {shown.map((m, i) => (
+                    <div key={i} style={{ position: "relative", flex: 1, minWidth: 0, height: 140, borderRadius: 12, overflow: "hidden", background: "#f0f0f0" }}>
+                      {m.type === "video"
+                        ? <video src={`${m.url}#t=0.1`} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
+                        : <img src={m.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+                      {m.type === "video" && <span style={{ position: "absolute", right: 6, bottom: 6, color: "#fff", fontSize: 12 }}>▶</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        }
+
+        const isVideo = post.postType === "video";
+        return (
+          <div key={post._id} id={`saved-item-${post._id}`}
+            style={{ position: "relative", aspectRatio: "1/1", borderRadius: 12, overflow: "hidden", background: "#efefef", cursor: "pointer" }}
+            onClick={() => {
+              remember("all", post._id);
+              if (isVideo) {
+                navigate(`/profile-reel/${post._id}`, {
+                  state: { video: post, allVideos: videos, ownerUserId: post?.author?._id || post?.author },
+                });
+              } else {
+                navigate(`/post/${post._id}`, { state: { post, allPosts: images } });
+              }
+            }}>
+            {isVideo
+              ? <video src={(post?.media?.[0]?.url || post?.url) + "#t=0.1"} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
+              : <img src={post?.media?.[0]?.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+            {isVideo && (
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.15)", pointerEvents: "none" }}>
+                <span style={{ fontSize: 22, color: "#fff" }}>▶</span>
+              </div>
+            )}
+            <button onClick={(e) => { e.stopPropagation(); onUnsave(post); }} style={unsaveStyle(6, 6, 26)}>✕</button>
+          </div>
+        );
+      })}
     </div>
   );
 }
