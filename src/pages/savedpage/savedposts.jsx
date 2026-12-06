@@ -66,6 +66,15 @@ useEffect(() => {
   setSavedVideos(JSON.parse(localStorage.getItem("savedVideos")) || []);
 };
 
+  // Everything saved, newest post first (saved items carry no "saved at" time).
+  const savedAll = useMemo(
+    () =>
+      [...savedPosts, ...savedVideos, ...savedTexts].sort(
+        (a, b) => new Date(b?.createdAt || 0) - new Date(a?.createdAt || 0)
+      ),
+    [savedPosts, savedVideos, savedTexts]
+  );
+
   // ── Scroll to the exact saved item the user tapped, once the relevant
   // tab's list has actually rendered.
   useEffect(() => {
@@ -88,14 +97,6 @@ useEffect(() => {
     return () => clearTimeout(t);
   }, [activeTab, savedAll, savedPosts, savedVideos, savedTexts]);
 
-  // Everything saved, newest post first (saved items carry no "saved at" time).
-  const savedAll = useMemo(
-    () =>
-      [...savedPosts, ...savedVideos, ...savedTexts].sort(
-        (a, b) => new Date(b?.createdAt || 0) - new Date(a?.createdAt || 0)
-      ),
-    [savedPosts, savedVideos, savedTexts]
-  );
 
   const tabs = [
     { key: "all",    icon: <FiLayers   size={20} />, label: "All"    },
