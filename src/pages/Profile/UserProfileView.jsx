@@ -3,8 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FiBell, FiSettings, FiArrowLeft, FiSearch, FiX } from "react-icons/fi";
 import { FaLock } from "react-icons/fa";
 import socket from "../../sockets/sockets.jsx";
-import FollowButton from "./FollowButton.jsx";
-import { useFollowAction } from "./useFollowAction.jsx";
+import FollowButton from "./followbutton.jsx";
+import { useFollowAction } from "./usefollowaction.jsx"
 import { setFollowStatus } from "./usefollowState.jsx";
 import MemoriesRow from "../../components/Memories/MemoryRow.jsx";
 import MemoryViewer from "../../components/Memories/MemoryViewer.jsx";

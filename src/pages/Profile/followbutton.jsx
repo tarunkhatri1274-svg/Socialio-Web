@@ -1,5 +1,5 @@
 import React from "react";
-import { useFollowAction } from "./useFollowAction.jsx";
+import { useFollowAction } from "./usefollowaction.jsx";
 
 // ─────────────────────────────────────────────────────────────────────────
 // <FollowButton /> — drop this anywhere instead of hand-rolling a button +
