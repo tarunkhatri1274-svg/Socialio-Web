@@ -1,17 +1,25 @@
+
 import { io } from "socket.io-client";
 
-// ── Same-origin connection ─────────────────────────────────────────────────
-// No hardcoded host here. Passing no URL makes socket.io-client connect to
-// whatever origin the page is currently served from (localhost:5173,
-// http://192.168.x.x:5173, or the ngrok domain). Vite's dev proxy (see
-// vite.config.js "/socket.io" block) then forwards that connection to the
-// real backend at VITE_API_TARGET — resolved on the computer, not the phone.
-const socket = io({
-  auth: { token: localStorage.getItem("token") },
+// Development: use Vite proxy.
+// Production: connect directly to Render.
+const SOCKET_URL = import.meta.env.DEV
+  ? undefined
+  : import.meta.env.VITE_API_TARGET;
+
+if (!import.meta.env.DEV && !SOCKET_URL) {
+  console.error("VITE_API_TARGET is missing in production!");
+}
+
+const socket = io(SOCKET_URL, {
+  auth: {
+    token: localStorage.getItem("token"),
+  },
   reconnection: true,
   reconnectionAttempts: 5,
   reconnectionDelay: 1000,
 });
+
 
 socket.on("connect", () => {
   console.log("Socket connected, id:", socket.id);
