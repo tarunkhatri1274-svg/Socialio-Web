@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
-import { CallProvider } from "../components/context/CallContext.jsx";
+import { CallProvider } from "../components/context/callcontext.jsx";
 import Homepage from "../pages/Home/Home.jsx";
 import Explore from "../pages/Explore/Explore.jsx";
 import Profilepage from "../pages/Profile/Profile.jsx";
@@ -34,8 +34,8 @@ import UserProfileView from "../pages/Profile/UserProfileView.jsx";
 import StoryViewer from "../components/StoryBar/storyviewer.jsx";
 import CreateStory from "../components/StoryBar/createstory.jsx";
 import StoryPreview from "../components/StoryBar/storypreview.jsx";
-import UserProfileVideoPost from "../pages/Profile/UserProfileVideoPost.jsx";
-import ExploreReels from "../pages/Explore/ExploreReels.jsx";
+import UserProfileVideoPost from "../pages/Profile/userProfileVideoPost.jsx";
+import ExploreReels from "../pages/Explore/explorereels.jsx";
 
 // Same pattern Messages.jsx / Profile.jsx already use to read the
 // logged-in user out of localStorage.
