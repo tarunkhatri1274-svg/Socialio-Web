@@ -5,6 +5,7 @@ import Navbar from "../../components/Navbar/navbar";
 import StoriesBar from "../../components/StoryBar/storiesbar";
 import StoryViewer from "../../components/StoryBar/storyviewer";
 import { withDownload } from "../../utils/downloadUrl";
+import AdSlot from "../../components/Ads/AdSlot.jsx";
 // consumeStoryViewers()/consumeOpenStoryId() are no longer read here — the
 // notification handoff for "which story item" is now resolved into
 // pendingStoryJumpId below, and "pop the Viewers sheet" is consumed
@@ -1866,6 +1867,13 @@ const renderCard = (p) => {
   return null;
 };
 
+  const withAds = (list) => list.map((p, i) => (
+    <React.Fragment key={p._id}>
+      {renderCard(p)}
+      {(i + 1) % 4 === 0 && i < list.length - 1 && <AdSlot />}
+    </React.Fragment>
+  ));
+
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", backgroundColor: "#fff" }}>
       {activeIndex === null && (
@@ -1887,11 +1895,11 @@ const renderCard = (p) => {
               <div style={centered}><p style={{ color: "#aaa", fontSize: 14 }}>No posts yet. Follow people to see their posts!</p></div>
             ) : (
               <>
-                {followingPosts.map(p => renderCard(p))}
+                {withAds(followingPosts)}
 
                 {followingPosts.length > 0 && discoverPosts.length > 0 && <AllCaughtUpDivider />}
 
-                {discoverPosts.map(p => renderCard(p))}
+                {withAds(discoverPosts)}
               </>
             )}
           </div>

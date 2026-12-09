@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, Fragment } from "react";
+import { ReelAd } from "../../components/Ads/AdSlot.jsx";
 import Videopost from "../../components/PostCard/video.jsx";
 import Navbar from "../../components/Navbar/navbar.jsx";
 import { useLocation } from "react-router-dom";
@@ -174,22 +175,22 @@ function VideoPage() {
           msOverflowStyle: "none",
         }}
       >
-{visibleVideos.map((post) => (
-  <div
-    key={`${post._id}-${location.key}`}
-    style={{ height: "100vh", scrollSnapAlign: "start", flexShrink: 0 }}
-  >
-    <Videopost
-      p={post}
-      hasNavbar={hasNavbar}
-      navbarHeight={navbarHeight}
-      onBlock={handleBlock}
-      onDeleted={handleDeleted}
-      onSheetOpen={setSheetOpen}
-      myFollowingIds={myFollowingIds}
-      onFollowChange={handleFollowChange}
-    />
-  </div>
+{visibleVideos.map((post, i) => (
+  <Fragment key={`${post._id}-${location.key}`}>
+    <div style={{ height: "100vh", scrollSnapAlign: "start", flexShrink: 0 }}>
+      <Videopost
+        p={post}
+        hasNavbar={hasNavbar}
+        navbarHeight={navbarHeight}
+        onBlock={handleBlock}
+        onDeleted={handleDeleted}
+        onSheetOpen={setSheetOpen}
+        myFollowingIds={myFollowingIds}
+        onFollowChange={handleFollowChange}
+      />
+    </div>
+    {(i + 1) % 3 === 0 && i < visibleVideos.length - 1 && <ReelAd bottomGap={90} />}
+  </Fragment>
 ))}
       </div>
 

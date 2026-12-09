@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, Fragment } from "react";
+import { ReelAd } from "../../components/Ads/AdSlot.jsx";
 import {
   FaThumbsUp, FaRegThumbsUp, FaRegComment, FaEllipsisV,
   FaVolumeMute, FaVolumeUp, FaPause, FaPlay,
@@ -1329,20 +1330,20 @@ const visibleVideos = videosList.filter(v => {
             No reels available
           </div>
         ) : (
-visibleVideos.map((post) => (
-  <div
-    key={post._id}
-    style={{ height: "100vh", scrollSnapAlign: "start", flexShrink: 0 }}
-  >
-    <ExploreReelCard
-      p={post}
-      onBlock={handleBlock}
-      onDeleted={handleVideoDeleted}
-      myFollowingIds={myFollowingIds}
-      onFollowChange={handleFollowChange}
-      key={`${post._id}-${location.key}`}
-    />
-  </div>
+visibleVideos.map((post, i) => (
+  <Fragment key={post._id}>
+    <div style={{ height: "100vh", scrollSnapAlign: "start", flexShrink: 0 }}>
+      <ExploreReelCard
+        key={`${post._id}-${location.key}`}
+        p={post}
+        onBlock={handleBlock}
+        onDeleted={handleVideoDeleted}
+        myFollowingIds={myFollowingIds}
+        onFollowChange={handleFollowChange}
+      />
+    </div>
+    {(i + 1) % 3 === 0 && i < visibleVideos.length - 1 && <ReelAd />}
+  </Fragment>
 ))
         )}
       </div>

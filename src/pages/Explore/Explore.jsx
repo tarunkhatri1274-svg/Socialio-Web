@@ -26,6 +26,7 @@ import TextPostVideo from "../../components/PostCard/TextPostVideo.jsx";
 import { TimeAgo } from "../../utils/timeAgo.js";
 import LinkifiedText from "../../components/PostCard/LinkifiedText.jsx";
 import usePostSettings from "../../components/PostCard/usePostSettings.jsx";
+import AdSlot from "../../components/Ads/AdSlot.jsx";
 const API = import.meta.env.VITE_API_URL;
 
 /* ───────────────────────── global CSS (navbar drops below open sheets) ───────────────────────── */
@@ -1100,12 +1101,13 @@ function PostFeedOverlay({ posts, startIndex, onClose, navigate, onFollowChange,
         <span style={{ fontWeight: 700, fontSize: 15 }}>Posts</span>
       </div>
       <div ref={containerRef} style={{ flex: 1, overflowY: "auto" }}>
-        {visiblePosts.map((p) => (
+        {visiblePosts.map((p, i) => (
           <div key={p._id}>
             {p.postType === "text"
               ? <TextPostCard p={p} navigate={navigate} onBlock={handleBlock} onNotInterested={handleNotInterested} onHide={handleHide} onDeleted={handleDeleted} onFollowChange={onFollowChange} myFollowingIds={myFollowingIds} storyAuthorIds={storyAuthorIds} seenStoryIds={seenStoryIds} onOpenStory={onOpenStory} />
               : <ImagePostCard p={p} navigate={navigate} onBlock={handleBlock} onNotInterested={handleNotInterested} onHide={handleHide} onDeleted={handleDeleted} onFollowChange={onFollowChange} myFollowingIds={myFollowingIds} storyAuthorIds={storyAuthorIds} seenStoryIds={seenStoryIds} onOpenStory={onOpenStory} />
             }
+            {(i + 1) % 3 === 0 && <AdSlot />}
           </div>
         ))}
       </div>
@@ -1817,12 +1819,8 @@ const visibleExploreVideos = React.useMemo(
         ) : (
           <div className="explore-blocks">
             {gridBlocks.map((block, idx) => {
-              if (block.kind === "ad") {
-                return (
-                  <div key={`ad-${idx}`} className="explore-ad-row">
-                    Ad space reserved
-                  </div>
-                );
+             if (block.kind === "ad") {
+                return <AdSlot key={`ad-${idx}`} type="display" />;
               }
 
               const { posts: blockPosts, video, reversed } = block;
