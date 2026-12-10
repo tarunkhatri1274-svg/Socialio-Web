@@ -10,14 +10,24 @@ const adsReady = (type) =>
   (type === "infeed"
     ? Boolean(env.VITE_AD_INFEED_SLOT && env.VITE_AD_INFEED_KEY)
     : Boolean(env.VITE_AD_DISPLAY_SLOT));
-
+let scriptAdded = false;
+export function loadAdSenseScript() {
+  if (scriptAdded || typeof document === "undefined") return;
+  scriptAdded = true;
+  const s = document.createElement("script");
+  s.async = true;
+  s.crossOrigin = "anonymous";
+  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`;
+  document.head.appendChild(s);
+}
 export default function AdSlot({ type = "infeed", onUnfilled }) {
   const ref = useRef(null);
   const infeed = type === "infeed";
 
   useEffect(() => {
-    const el = ref.current;
+       const el = ref.current;
     if (!el) return;
+    loadAdSenseScript();
     const observer = new MutationObserver(() => {
       if (el.dataset.adStatus === "unfilled") onUnfilled?.();
     });
