@@ -2,11 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.socialio.online/</loc></url>
   <url><loc>https://www.socialio.online/about</loc></url>
-  <url><loc>https://www.socialio.online/privacy-policy</loc></url>
-  <url><loc>https://www.socialio.online/terms</loc></url>
-  <url><loc>https://www.socialio.online/contact</loc></url>
+  <url><loc>https://www.socialio.online/discover</loc></url>
   <url><loc>https://www.socialio.online/guide</loc></url>
+  <url><loc>https://www.socialio.online/getting-started</loc></url>
+  <url><loc>https://www.socialio.online/creator-tips</loc></url>
+  <url><loc>https://www.socialio.online/online-safety</loc></url>
   <url><loc>https://www.socialio.online/safety</loc></url>
   <url><loc>https://www.socialio.online/guidelines</loc></url>
   <url><loc>https://www.socialio.online/faq</loc></url>
+  <url><loc>https://www.socialio.online/privacy-policy</loc></url>
+  <url><loc>https://www.socialio.online/terms</loc></url>
+  <url><loc>https://www.socialio.online/contact</loc></url>
 </urlset>

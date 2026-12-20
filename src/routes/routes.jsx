@@ -36,7 +36,8 @@ import CreateStory from "../components/StoryBar/createstory.jsx";
 import StoryPreview from "../components/StoryBar/storypreview.jsx";
 import UserProfileVideoPost from "../pages/Profile/userProfileVideoPost.jsx";
 import ExploreReels from "../pages/Explore/explorereels.jsx";
-import { About, PrivacyPolicy, Terms, Contact, Guide, Safety, Guidelines, Faq } from "../pages/Legal/PublicPages.jsx";
+import { About, PrivacyPolicy, Terms, Contact, Guide, Safety, Guidelines, Faq, GettingStarted, CreatorTips, OnlineSafety } from "../pages/Legal/PublicPages.jsx";
+import PublicDiscover from "../pages/Legal/PublicDiscover.jsx";
 // Same pattern Messages.jsx / Profile.jsx already use to read the
 // logged-in user out of localStorage.
 const getCurrentUser = () => {
@@ -84,6 +85,10 @@ function Routespage() {
         <Route path="/safety" element={<Safety />} />
         <Route path="/guidelines" element={<Guidelines />} />
         <Route path="/faq" element={<Faq />} />
+        <Route path="/discover" element={<PublicDiscover />} />
+        <Route path="/getting-started" element={<GettingStarted />} />
+        <Route path="/creator-tips" element={<CreatorTips />} />
+        <Route path="/online-safety" element={<OnlineSafety />} />
         {/* ── Navbar → Settings routes — all nested under the layout
             route so CallProvider is mounted above every one of them ── */}
         <Route element={<CallAwareLayout />}>
