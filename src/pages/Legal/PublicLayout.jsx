@@ -16,7 +16,8 @@ export const SITE_CSS = `
 .so-nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:#444;font-size:15px;font-weight:500}
 .so-nav a:hover{background:#f7e8d0;color:#111}
 .so-actions{display:flex;gap:8px;margin-left:auto}
-@media(max-width:860px){.so-nav{display:none}}
+.so-nav-m{display:none}
+@media(max-width:860px){.so-nav{display:none}.so-nav-m{display:flex;gap:6px;overflow-x:auto;padding:0 20px 10px;max-width:1100px;margin:0 auto;scrollbar-width:none}.so-nav-m::-webkit-scrollbar{display:none}.so-nav-m a{flex:none;padding:7px 14px;border-radius:999px;background:#f7e8d0;color:#333;text-decoration:none;font-size:14px;font-weight:600}}
 @media(max-width:420px){.so-actions .so-btn{padding:9px 12px;font-size:14px}}
 
 /* ---------- buttons ---------- */
@@ -138,6 +139,12 @@ export function SiteHeader() {
           <Link to="/registeruser" className="so-btn so-btn-primary">Sign up</Link>
         </div>
       </div>
+      <nav className="so-nav-m" aria-label="Main mobile">
+        <Link to="/discover">Discover</Link>
+        <Link to="/guide">How it works</Link>
+        <Link to="/safety">Safety</Link>
+        <Link to="/about">About</Link>
+      </nav>
     </header>
   );
 }

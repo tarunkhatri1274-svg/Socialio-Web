@@ -7,7 +7,7 @@ const FEATURES = [
   { ic: "💬", t: "Messages and calls", d: "Chat one to one or in groups, share posts straight into a conversation, and make audio or video calls." },
   { ic: "🤝", t: "Collaborations", d: "Invite a friend to share a post with you, so it appears on both of your profiles once they accept." },
   { ic: "🔒", t: "Privacy controls", d: "Make your account private, hide like and comment counts, turn off comments or downloads, and block or mute anyone." },
-  { ic: "🧭", t: "Discover new people", d: "Explore public posts and short videos, and search for friends by username." },
+  { ic: "🧭", t: "Discover new people", to: "/discover", d: "Explore public posts and short videos, and search for friends by username." },
 ];
 
 const STEPS = [
@@ -61,6 +61,7 @@ export default function AuthPage() {
                 <div className="ic" aria-hidden="true">{f.ic}</div>
                 <h3>{f.t}</h3>
                 <p>{f.d}</p>
+                {f.to && <p style={{ marginTop: 10 }}><Link to={f.to} style={{ color: "#b0701a", fontWeight: 700 }}>Browse public posts →</Link></p>}
               </div>
             ))}
           </div>
