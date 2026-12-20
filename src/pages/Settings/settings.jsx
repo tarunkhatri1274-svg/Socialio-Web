@@ -13,6 +13,9 @@ function Settings() {
   const privacytoggle = () => navigate("/privacy");
   const notificationsettings = () => navigate("/notification");
   const blocked = () => navigate("/blocked");
+  const guidelines = () => navigate("/guidelines");
+  const safety = () => navigate("/safety");
+  const help = () => navigate("/faq");
 
   const handleLogout = async () => {
     setError("");
@@ -48,6 +51,9 @@ function Settings() {
         <button onClick={privacytoggle} style={btn}>Privacy Settings</button>
         <button onClick={blocked} style={btn}>Blocked Accounts</button>
         <button onClick={notificationsettings} style={btn}>Notification Settings</button>
+        <button onClick={guidelines} style={btn}>Community Guidelines</button>
+        <button onClick={safety} style={btn}>Safety Centre</button>
+        <button onClick={help} style={btn}>Help and FAQ</button>
 
         {error && <p style={errorText}>{error}</p>}
 
