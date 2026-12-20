@@ -1,4 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
+// True when someone is signed in on this browser (same key the app uses).
+export function isLoggedIn() {
+  try { return !!localStorage.getItem("token"); } catch { return false; }
+}
 
 // One shared design for every public page: header, hero, article card, footer.
 // Brand colours: orange #eab676, ink #1a1a1a, warm paper #fffaf2.
@@ -124,6 +129,8 @@ export function LogoMark({ size = 34 }) {
 }
 
 export function SiteHeader() {
+  const navigate = useNavigate();
+  const loggedIn = isLoggedIn();
   return (
     <header className="so-header">
       <div className="so-header-in">
@@ -135,8 +142,17 @@ export function SiteHeader() {
           <Link to="/about">About</Link>
         </nav>
         <div className="so-actions">
-          <Link to="/login" className="so-btn so-btn-ghost">Log in</Link>
-          <Link to="/registeruser" className="so-btn so-btn-primary">Sign up</Link>
+          {loggedIn ? (
+            <>
+              <button type="button" className="so-btn so-btn-ghost" onClick={() => navigate(-1)}>← Back</button>
+              <Link to="/home" className="so-btn so-btn-primary">Open app</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="so-btn so-btn-ghost">Log in</Link>
+              <Link to="/registeruser" className="so-btn so-btn-primary">Sign up</Link>
+            </>
+          )}
         </div>
       </div>
       <nav className="so-nav-m" aria-label="Main mobile">

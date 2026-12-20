@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { PublicShell } from "./PublicLayout.jsx";
+import { PublicShell, isLoggedIn } from "./PublicLayout.jsx";
 
 const API = import.meta.env.VITE_API_URL;
 const EMAIL = "tarunkhatri1274@gmail.com";
@@ -112,10 +112,12 @@ export default function PublicDiscover() {
         Posts from private accounts, and posts their authors chose to share only with followers,
         never appear here. To follow people, like, comment or message, create a free account.
       </p>
-      <div className="so-cta-row" style={{ marginBottom: 24 }}>
-        <Link to="/registeruser" className="so-btn so-btn-primary">Create an account</Link>
-        <Link to="/login" className="so-btn so-btn-ghost">Log in</Link>
-      </div>
+      {!isLoggedIn() && (
+        <div className="so-cta-row" style={{ marginBottom: 24 }}>
+          <Link to="/registeruser" className="so-btn so-btn-primary">Create an account</Link>
+          <Link to="/login" className="so-btn so-btn-ghost">Log in</Link>
+        </div>
+      )}
 
       {error && (
         <p style={{ color: "#b00020" }}>
