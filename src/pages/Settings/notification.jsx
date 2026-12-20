@@ -48,7 +48,7 @@ function NotificationSettings() {
       try {
         const token = localStorage.getItem("token");
 
-        const res = await fetch(`${API}/auth/notifications/settings/`, {
+        const res = await fetch(`${API}/auth/notifications/settings`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -89,7 +89,7 @@ function NotificationSettings() {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await fetch(`${API}/auth/notifications/settings/`, {
+      const res = await fetch(`${API}/auth/notifications/settings`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
