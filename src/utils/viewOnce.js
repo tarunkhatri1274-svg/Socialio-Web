@@ -1,17 +1,11 @@
-const KEY = "viewed_posts_v1";
-const MAX = 3000;
+// The server decides what counts. This only avoids repeat requests while scrolling.
+const COOLDOWN = 60 * 1000;
+const lastSent = new Map();
 
-// returns true only the FIRST time this browser sees this post
 export function markViewOnce(postId) {
-  try {
-    const id = String(postId);
-    const list = JSON.parse(localStorage.getItem(KEY) || "[]");
-    if (list.includes(id)) return false;
-    list.push(id);
-    if (list.length > MAX) list.splice(0, list.length - MAX);
-    localStorage.setItem(KEY, JSON.stringify(list));
-    return true;
-  } catch {
-    return true;
-  }
+  if (!postId) return false;
+  const key = String(postId);
+  if (Date.now() - (lastSent.get(key) || 0) < COOLDOWN) return false;
+  lastSent.set(key, Date.now());
+  return true;
 }
